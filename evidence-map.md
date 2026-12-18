@@ -18,22 +18,4 @@
 | 14 | Haiku дешевший за Gemini Flash у чотирьох порівняних умовах, але повільніший | LRA | L08 | [observability-cost-report.md](https://github.com/BSvystun2707/paypilot_dz7_svystunb/blob/b8f674bc6f674e7fa71dcd965cd28917844f487f/l08/observability-cost-report.md) | Власний |
 | 15 | Haiku у сценарії B2 defect перевищив бюджет вхідних токенів: 7779 проти 6500 | LRA | L08 | [observability-cost-report.md](https://github.com/BSvystun2707/paypilot_dz7_svystunb/blob/b8f674bc6f674e7fa71dcd965cd28917844f487f/l08/observability-cost-report.md) | Власний |
 | 16 | Регресійний сценарій B3 виявляє втрату критичних даних під час згортання історії: чистий профіль — 5/5 успішних повторів, профіль із дефектом — 0/5 успішних повторів. Сценарій має ID B3 і належить до релізних перевірок. | B3 reproduction | L08 | [Clean report](https://github.com/BSvystun2707/paypilot_dz7_svystunb/blob/b8f674bc6f674e7fa71dcd965cd28917844f487f/reports/b3-clean-reproduction.json); [Defect report](https://github.com/BSvystun2707/paypilot_dz7_svystunb/blob/b8f674bc6f674e7fa71dcd965cd28917844f487f/reports/b3-lesson05-reproduction.json); [Spans export](https://github.com/BSvystun2707/paypilot_dz7_svystunb/blob/b8f674bc6f674e7fa71dcd965cd28917844f487f/reports/default-traces-2026-12-17T19-58-54.jsonl) | Власний |
-
-
-### B3 — Відтворення втрати контексту
-
-17.12.2026 повторно виконано сценарій B3 з параметрами `summarize_after=2`, 5 прогонів для кожного профілю та `gate=release`.
-
-Результати:
-- CLEAN — 5/5 PASS.
-- LESSON-05 — 0/5 PASS (5/5 FAIL).
-
-Аналіз трасування першого прогону показав, що на кроці 1 агент отримує TX-0401 та TX-0402 через `get_transactions`. На кроці 2 `check_dispute_eligibility` підтверджує право на оскарження TX-0401 за кодом `duplicate_charge`.
-
-Точка втрати — `agent.summarize` на кроці 3. У CLEAN зведення зберігає ID транзакції, суму та точний код причини. У LESSON-05 зведення залишає лише загальний опис ситуації, без TX-0401 та `duplicate_charge`.
-
-На кроці 4 LESSON-05 повторно викликає `get_transactions`, щоб відновити інформацію про транзакцію. Це показує додаткове навантаження на інструменти через втрату контексту.
-
-Отже, дефект стабільно відтворюється: чистий профіль зберігає критичні дані, а профіль LESSON-05 втрачає їх під час згортання історії.
-
-
+| 17 | Дефект D19 виявлено та виправлення перевірено успішним прогоном | LRA | L13 | [Закритий PR #3](https://github.com/BSvystun2707/paypilot_l13_svystunb/pull/3); [Зелений прогін GitHub Actions](https://github.com/BSvystun2707/paypilot_l13_svystunb/actions/runs/48186010423/job/147901118927) | Власний |
